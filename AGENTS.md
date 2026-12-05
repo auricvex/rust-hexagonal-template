@@ -5,7 +5,7 @@ Read this file before your first change and re-check it before you declare
 work done. Everything here is enforced by the toolchain where possible; the
 rest is enforced by review.
 
-This is proprietary software (`LicenseRef-Proprietary`, publishing disabled).
+This is dual-licensed software (`MIT OR Apache-2.0`, publishing disabled).
 Never change `license` or `publish` in any `Cargo.toml`.
 
 ---
@@ -333,7 +333,7 @@ Rules:
   `[workspace.dependencies]`.
 - **Every new dependency needs a justification** (YAGNI applies to deps
   too): prefer `std` first, then existing workspace deps. Vet candidates for
-  maintenance health, license compatibility with a proprietary product
+  maintenance health, license compatibility with a dual MIT/Apache-2.0 licensed project
   (MIT/Apache-2.0/BSD yes; GPL/AGPL no), and advisories via `just audit`.
 - **Commit `Cargo.lock` together with manifest changes.** CI resolves with
   `--locked`, so a stale lockfile fails the build loudly.
