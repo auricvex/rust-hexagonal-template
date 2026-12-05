@@ -333,8 +333,9 @@ Rules:
   `[workspace.dependencies]`.
 - **Every new dependency needs a justification** (YAGNI applies to deps
   too): prefer `std` first, then existing workspace deps. Vet candidates for
-  maintenance health, license compatibility with a dual MIT/Apache-2.0 licensed project
-  (MIT/Apache-2.0/BSD yes; GPL/AGPL no), and advisories via `just audit`.
+  maintenance health, license compatibility (must pass `just licenses`
+  against the `deny.toml` allow list; GPL/AGPL/LGPL-only no), and advisories
+  via `just audit`.
 - **Commit `Cargo.lock` together with manifest changes.** CI resolves with
   `--locked`, so a stale lockfile fails the build loudly.
 - **Tool versions track their library's major:** e.g. `sea-orm-cli` stays
@@ -392,8 +393,8 @@ Before you report a task complete, all of the following are true:
 - [ ] No `.rs` file exceeds 350 code lines (§2 check command is silent).
 - [ ] Architecture boundaries hold: inward crates know nothing of adapters;
       no transport or ORM types leaked past their boundary.
-- [ ] Any new dependency went through §8 (centralized, justified, audited,
-      lockfile updated).
+- [ ] Any new dependency went through §8 (centralized, justified,
+      license-checked, audited, lockfile updated).
 - [ ] All public items documented; module docs reflect reality; no stale docs.
 - [ ] New behavior has tests covering success *and* error paths; failure
       handling follows §4.

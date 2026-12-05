@@ -34,14 +34,14 @@ default:
 
 # ── Setup ────────────────────────────────────────────────────────────────────
 
-# One-time machine setup; optional extras: just setup all|nextest|audit|mutants.
+# One-time machine setup; optional extras: just setup all|nextest|audit|deny|mutants.
 setup *tools:
     #!/usr/bin/env bash
     set -eo pipefail
 
     tools=({{tools}})
     case " ${tools[*]} " in
-        *" all "*) tools=(nextest audit mutants) ;;
+        *" all "*) tools=(nextest audit deny mutants) ;;
     esac
 
     echo "==> checking rustup"
@@ -94,10 +94,11 @@ setup *tools:
         case "$tool" in
             nextest) crate=cargo-nextest ;;
             audit)   crate=cargo-audit ;;
+            deny)    crate=cargo-deny ;;
             mutants) crate=cargo-mutants ;;
             cargo-*) crate="$tool" ;;
             *)
-                echo "error: unknown optional tool '$tool' (known: nextest, audit, mutants, all)" >&2
+                echo "error: unknown optional tool '$tool' (known: nextest, audit, deny, mutants, all)" >&2
                 exit 1
                 ;;
         esac
@@ -197,6 +198,17 @@ audit:
         exit 1
     fi
     exec cargo audit
+
+# Check dependency licenses against deny.toml (cargo-deny).
+licenses:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v cargo-deny >/dev/null 2>&1; then
+        echo "error: cargo-deny is not installed. install it with:" >&2
+        echo "           just setup deny" >&2
+        exit 1
+    fi
+    exec cargo deny check licenses
 
 # Mutation-test the workspace with cargo-mutants (args pass through).
 mutants *args:

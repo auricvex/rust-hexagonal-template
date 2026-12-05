@@ -1,0 +1,39 @@
+# cargo-deny configuration — dependency license compliance.
+#
+# The project is dual-licensed MIT OR Apache-2.0. Every dependency must use
+# a permissive license from the allow list below; anything else (including
+# any GPL/AGPL/LGPL-only license) fails the check.
+#
+# Run locally: `just licenses` (installs via `just setup deny`).
+# CI: the Licenses job in .github/workflows/check.yml.
+#
+# How expressions are evaluated: an OR expression passes if any option is
+# allowed (e.g. r-efi is "MIT OR Apache-2.0 OR LGPL-2.1-or-later", so the
+# MIT/Apache-2.0 option satisfies it — LGPL itself is NOT allowed); an AND
+# expression requires every term to be allowed (e.g. unicode-ident is
+# "(MIT OR Apache-2.0) AND Unicode-3.0", so Unicode-3.0 must be listed).
+# Every license below is used by at least one crate in the dependency graph
+# cargo-deny actually checks. Deliberately NOT listed: BSD-2-Clause and
+# CC0-1.0. They appear in Cargo.lock metadata (zerocopy is "BSD-2-Clause OR
+# Apache-2.0 OR MIT", tiny-keccak is CC0-1.0), but neither crate is in the
+# resolved graph for any target, so cargo-deny warns they are never
+# encountered. zerocopy's OR expression passes via MIT/Apache-2.0 anyway.
+# If a future dependency genuinely needs either license, add it here
+# deliberately — that is the point of the allow list.
+# Anything not listed — including any GPL/AGPL/LGPL-only license and any
+# crate with no license at all — fails the check (cargo-deny 0.22+ has no
+# separate copyleft/default/unlicensed keys; the allow list is the policy).
+
+[licenses]
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
