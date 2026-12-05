@@ -14,10 +14,10 @@
 # and replace `example` everywhere (package name, binary path, compose
 # service/credentials).
 
-# MSRV is 1.98 (clippy.toml). The build image is pinned to match; it also
+# MSRV is 1.100 (clippy.toml). The build image is pinned to match; it also
 # keeps cargo-chef/cargo-watch installable, whose dependencies require a
 # newer rustc than older MSRVs did.
-ARG RUST_VERSION=1.98
+ARG RUST_VERSION=1.100
 
 # ── dev ──────────────────────────────────────────────────────────────────────
 

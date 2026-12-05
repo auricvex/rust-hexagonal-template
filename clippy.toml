@@ -2,9 +2,9 @@
 # This file tunes lint *parameters*; lint *levels* live in Cargo.toml
 # ([workspace.lints], inherited by every crate via `[lints] workspace = true`).
 
-# Minimum supported Rust version — pinned to current stable (1.98). Clippy
+# Minimum supported Rust version — pinned to current stable (1.100). Clippy
 # suppresses lints whose suggested APIs are newer than this.
-msrv = "1.98"
+msrv = "1.100"
 
 # The workspace denies the `unwrap_used` / `expect_used` / `panic` /
 # `indexing_slicing` / `print_*` restriction lints in production code.

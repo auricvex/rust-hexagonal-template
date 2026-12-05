@@ -2,7 +2,7 @@
 //!
 //! A draft has everything except the identifier, which only storage can
 //! assign. Use cases build one from validated value objects and hand it to
-//! [`UserRepository::insert`], receiving back the full entity.
+//! [`crate::repositories::UserRepository::insert`], receiving back the full entity.
 
 use crate::value_objects::{EmailVo, UserNameVo};
 

@@ -47,6 +47,5 @@ pub trait UserRepository: Send + Sync {
     ///
     /// Returns [`UserRepositoryError::Storage`] when the backend fails;
     /// "not found" is expressed as `Ok(None)`, never as an error.
-    async fn find_by_id(&self, id: UserIdVo)
-        -> Result<Option<UserEntity>, UserRepositoryError>;
+    async fn find_by_id(&self, id: UserIdVo) -> Result<Option<UserEntity>, UserRepositoryError>;
 }

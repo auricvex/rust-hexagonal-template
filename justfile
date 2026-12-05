@@ -51,13 +51,13 @@ setup *tools:
         exit 1
     fi
 
-    echo "==> checking active rustc against MSRV 1.98 (clippy.toml)"
+    echo "==> checking active rustc against MSRV 1.100 (clippy.toml)"
     version="$(rustc --version | awk '{print $2}')"
     major="${version%%.*}"
     minor="${version#*.}"
     minor="${minor%%.*}"
-    if [ "$major" -lt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -lt 98 ]; }; then
-        echo "error: active rustc $version is below MSRV 1.98 (pinned to current stable)." >&2
+    if [ "$major" -lt 1 ] || { [ "$major" -eq 1 ] && [ "$minor" -lt 100 ]; }; then
+        echo "error: active rustc $version is below MSRV 1.100 (pinned to current stable)." >&2
         echo "    fix it with: rustup update" >&2
         exit 1
     fi
@@ -248,4 +248,4 @@ info:
         echo "nightly fmt policy: MISSING — run: rustup toolchain install {{nightly}} --component rustfmt"; \
     fi
     @echo
-    @echo "MSRV is 1.98 (clippy.toml); the full fmt policy requires '{{nightly}}' rustfmt."
+    @echo "MSRV is 1.100 (clippy.toml); the full fmt policy requires '{{nightly}}' rustfmt."

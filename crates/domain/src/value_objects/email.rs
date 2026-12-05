@@ -36,22 +36,19 @@ impl EmailVo {
         if raw.len() > EMAIL_MAX_LEN {
             return Err(ValueError::TooLong { max: EMAIL_MAX_LEN });
         }
+        if raw.chars().any(char::is_whitespace) {
+            return Err(ValueError::Format { reason: "must not contain whitespace".into() });
+        }
 
         let Some((local, domain)) = raw.split_once('@') else {
-            return Err(ValueError::Format {
-                reason: "must contain '@'".into(),
-            });
+            return Err(ValueError::Format { reason: "must contain '@'".into() });
         };
         // Exactly one '@': neither part may itself contain one.
         if local.contains('@') || domain.contains('@') {
-            return Err(ValueError::Format {
-                reason: "must contain exactly one '@'".into(),
-            });
+            return Err(ValueError::Format { reason: "must contain exactly one '@'".into() });
         }
         if local.is_empty() {
-            return Err(ValueError::Format {
-                reason: "local part must not be empty".into(),
-            });
+            return Err(ValueError::Format { reason: "local part must not be empty".into() });
         }
         if !domain.contains('.') || domain.starts_with('.') || domain.ends_with('.') {
             return Err(ValueError::Format {

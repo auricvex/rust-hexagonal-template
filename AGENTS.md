@@ -102,7 +102,7 @@ and doc comments are exempt because good documentation is never punished.
   - `Cargo.toml → [workspace.lints]` — lint *levels*: `pedantic` and
     `clippy::all` denied, selected restriction lints denied, `unsafe_code`
     forbidden, `missing_docs` denied.
-  - `clippy.toml` — lint *parameters* and the MSRV (currently **1.98**,
+  - `clippy.toml` — lint *parameters* and the MSRV (currently **1.100**,
     tracking current stable). Never use APIs newer than the MSRV; clippy
     already suppresses such suggestions.
   - Per-crate `[lints] workspace = true` — every member must inherit; never

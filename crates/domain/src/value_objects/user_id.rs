@@ -20,9 +20,7 @@ impl UserIdVo {
     /// value can never reference an existing user.
     pub fn new(raw: i64) -> Result<Self, ValueError> {
         if raw <= 0 {
-            return Err(ValueError::Format {
-                reason: "identifier must be positive".into(),
-            });
+            return Err(ValueError::Format { reason: "identifier must be positive".into() });
         }
 
         Ok(Self(raw))

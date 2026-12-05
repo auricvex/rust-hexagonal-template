@@ -26,9 +26,7 @@ impl UserNameVo {
             return Err(ValueError::Empty);
         }
         if raw.len() > USER_NAME_MAX_LEN {
-            return Err(ValueError::TooLong {
-                max: USER_NAME_MAX_LEN,
-            });
+            return Err(ValueError::TooLong { max: USER_NAME_MAX_LEN });
         }
         if raw.trim() != raw {
             return Err(ValueError::Format {
@@ -67,13 +65,7 @@ mod tests {
 
     #[test]
     fn rejects_untrimmed_input() {
-        assert!(matches!(
-            UserNameVo::parse(" Ada"),
-            Err(ValueError::Format { .. })
-        ));
-        assert!(matches!(
-            UserNameVo::parse("Ada\n"),
-            Err(ValueError::Format { .. })
-        ));
+        assert!(matches!(UserNameVo::parse(" Ada"), Err(ValueError::Format { .. })));
+        assert!(matches!(UserNameVo::parse("Ada\n"), Err(ValueError::Format { .. })));
     }
 }
