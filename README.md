@@ -28,6 +28,15 @@ configured there only.
 
 ## Getting started
 
+If you created your project from this template, rename it first:
+
+```bash
+scripts/rename.sh my-service
+```
+
+This renames the template to your project name everywhere it appears.
+Then run `just ci` to verify and commit the rename.
+
 ```bash
 git clone https://github.com/auricvex/rust-hexagonal-template.git
 cd rust-hexagonal-template
