@@ -62,15 +62,18 @@ into the application layer, and serve traffic through the incoming adapter.
   `panic!`, or `println!` in production code. Public items must be
   documented. See `AGENTS.md` for the binding rules.
 - Docker: `docker/example/Dockerfile`, build context is always the repo
-  root. `just build` builds the workspace; the Build workflow also builds
-  the image, and the Release workflow pushes it to GHCR.
+  root. `just build` builds the workspace; CI also builds the image,
+  and the Release workflow pushes it to GHCR.
 
 ## CI
 
-One workflow per stage in `.github/workflows/`: Check, Test, Build, Docs,
-Audit, and Release (manual dispatch, or automatically on `v*` tags — it
-creates the GitHub Release with the binary and pushes the Docker image to
-GHCR). Dependabot updates cargo and GitHub Actions dependencies weekly.
+Consolidated workflows in `.github/workflows/`, kept few and cached so
+they stay fast and cheap on Actions minutes: CI (Lint = nightly fmt,
+clippy, docs, licenses; Test; Docker with layer cache), Audit (weekly
+cargo-audit), and Release (manual dispatch, or automatically on `v*`
+tags — it creates the GitHub Release with the binary and pushes the
+Docker image to GHCR). Dependabot updates cargo and GitHub Actions
+dependencies weekly.
 
 ## Contributing
 

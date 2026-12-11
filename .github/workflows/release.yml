@@ -22,11 +22,13 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
 
 jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -75,6 +77,9 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository }}:${{ steps.release-version.outputs.tag }}
             ghcr.io/${{ github.repository }}:latest
+          # Reuse the layer cache CI maintains (same scope).
+          cache-from: type=gha,scope=example
+          cache-to: type=gha,mode=max,scope=example
       - name: Create GitHub Release
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         uses: softprops/action-gh-release@v3
