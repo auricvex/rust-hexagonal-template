@@ -34,6 +34,13 @@ Never change `license` or `publish` in any `Cargo.toml`.
 8. **All dependencies live in the root `Cargo.toml`**
    (`[workspace.dependencies]`); member crates inherit via
    `name.workspace = true`. No per-crate versions, ever. See §8.
+9. **Observability is spectro, and it lives at the edges.** Initialise it
+   in the composition root (`bins/*`) before anything else logs; HTTP
+   telemetry middleware belongs to the incoming adapter. `domain` and
+   `application` never depend on spectro — they emit `tracing` spans and
+   events only. No endpoint configured means console-only; export is
+   configured with the standard `OTEL_*` variables, never hard-coded
+   endpoints or tokens.
 
 ---
 

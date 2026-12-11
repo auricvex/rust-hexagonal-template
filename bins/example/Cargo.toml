@@ -6,6 +6,11 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+axum.workspace = true
+http-axum.workspace = true
+spectro.workspace = true
+tokio.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true

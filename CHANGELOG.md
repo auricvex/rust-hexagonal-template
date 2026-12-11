@@ -23,6 +23,12 @@ How to use this file:
 
 ### Added
 
+- spectro observability integration: OTLP traces/logs/metrics
+  initialised in the composition root (console-only until an
+  `OTEL_EXPORTER_OTLP_ENDPOINT` is set), spectro tower middleware on
+  the HTTP router, and a runnable example binary serving `/health`
+  on port 8080 with graceful shutdown.
+
 - This changelog, following Keep a Changelog; the Release workflow now
   uses the released version's section as the GitHub Release notes.
 

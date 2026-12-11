@@ -46,11 +46,12 @@ cd rust-hexagonal-template
 just setup        # toolchains, clippy, sea-orm-cli
 just ci           # full verification gate: fmt-check, clippy, test, doc
 just build        # build the whole workspace
-cargo run -p example   # runs the stub composition root (wire your adapters there)
+cargo run -p example   # serves /health on :8080 (wire your adapters there)
 ```
 
-The example binary is a stub: construct the outgoing adapters, inject them
-into the application layer, and serve traffic through the incoming adapter.
+The example binary serves a `/health` route through the incoming adapter;
+construct the outgoing adapters and inject them into the application
+layer to build on it.
 
 ## Development
 
@@ -66,6 +67,26 @@ into the application layer, and serve traffic through the incoming adapter.
 - Docker: `docker/example/Dockerfile`, build context is always the repo
   root. `just build` builds the workspace; CI also builds the image,
   and the Release workflow pushes it to GHCR.
+
+## Observability
+
+Telemetry is [spectro](https://crates.io/crates/spectro): traces, logs,
+and metrics via OTLP, initialised in the composition root before
+anything else logs, with spectro's tower middleware on the HTTP router
+(one span per request, request-duration histogram, active-requests
+gauge). With no endpoint configured it is console-only and says so in
+the log; set the standard variables to export:
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.example.com:4318 \
+OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <token>" \
+ENVIRONMENT=production \
+cargo run -p example
+```
+
+Domain and application crates never depend on spectro — observability
+lives in the composition root and infrastructure adapters. A failed
+telemetry init exits 2 rather than serving without observability.
 
 ## CI
 
