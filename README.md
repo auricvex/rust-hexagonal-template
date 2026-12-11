@@ -13,6 +13,7 @@ ports, and only the binaries wire everything together.
 | `crates/infrastructure/incoming/http-axum` | Incoming adapter: HTTP API via axum. |
 | `crates/infrastructure/outgoing/seaorm-postgres` | Outgoing adapter: Postgres persistence via SeaORM. |
 | `crates/shared/migrations` | Database migrations (SeaORM). |
+| `crates/shared/test-support` | Dev-only: throwaway Postgres for DB-backed tests (testcontainers). Never linked into a binary. |
 | `bins/example` | The composition root: the only binary, and the single place where layers are wired together. |
 
 Dependencies are declared once in the root `Cargo.toml`
@@ -25,6 +26,8 @@ configured there only.
 - Nightly toolchain with rustfmt, for formatting (`rustfmt.toml` enables
   unstable options)
 - [`just`](https://github.com/casey/just) — the task runner
+- Docker — only for the DB-backed tests, and only if you don't set
+  `TEST_DATABASE_URL` (see Development)
 
 ## Getting started
 
@@ -67,6 +70,18 @@ layer to build on it.
 - Docker: `docker/example/Dockerfile`, build context is always the repo
   root. `just build` builds the workspace; CI also builds the image,
   and the Release workflow pushes it to GHCR.
+- DB-backed tests run against a real, throwaway Postgres provided by
+  `crates/shared/test-support` (dev-dependency only, never in a binary):
+  with Docker running they start a shared `postgres:18-alpine`
+  testcontainer automatically — that is also how CI runs them, no
+  Postgres service needed — or set `TEST_DATABASE_URL` to a disposable
+  Postgres you already run (the account needs `CREATEDB` plus
+  `CONNECT` on its `postgres` maintenance database; tests create
+  and drop their own random-named databases on it). Locally without
+  Docker and without the variable, DB tests skip with a notice; in CI
+  they hard-fail instead of skipping. Leaked test containers are
+  labelled `rust-hexagonal-template.test-db=true`; prune them with
+  `docker rm -fv $(docker ps -aq --filter label=rust-hexagonal-template.test-db=true)`.
 
 ## Observability
 

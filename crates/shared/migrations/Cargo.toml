@@ -8,6 +8,15 @@ publish.workspace = true
 [dependencies]
 sea-orm-migration.workspace = true
 
+# The integration test in tests/ runs the migrations against a real
+# throwaway Postgres (testcontainers via test-support, or
+# TEST_DATABASE_URL); sea-orm/tokio are test-only here.
+[dev-dependencies]
+rand.workspace = true
+sea-orm.workspace = true
+test-support.workspace = true
+tokio.workspace = true
+
 [features]
 default = []
 postgres = ["sea-orm-migration/sqlx-postgres"]

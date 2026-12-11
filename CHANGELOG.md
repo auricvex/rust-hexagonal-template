@@ -23,6 +23,15 @@ How to use this file:
 
 ### Added
 
+- testcontainers-backed database tests: a dev-only
+  `crates/shared/test-support` crate resolves a throwaway Postgres
+  (`TEST_DATABASE_URL` when set, otherwise a shared
+  `postgres:18-alpine` testcontainer with a random per-container
+  password; local skip without Docker, hard failure in CI), and the
+  migrations crate gains an integration test that applies and rolls
+  back every migration on a fresh per-test database. CI needs no
+  Postgres service.
+
 - spectro observability integration: OTLP traces/logs/metrics
   initialised in the composition root (console-only until an
   `OTEL_EXPORTER_OTLP_ENDPOINT` is set), spectro tower middleware on

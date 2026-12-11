@@ -83,6 +83,10 @@ jobs:
           shared-key: ci
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-on-failure: false
+      # DB-backed tests start their own throwaway Postgres via
+      # testcontainers (Docker is preinstalled on ubuntu runners),
+      # so no Postgres service is needed; CI=true makes a container
+      # that cannot start a hard failure instead of a silent skip.
       - name: Run tests
         run: cargo test --workspace --all-features --locked
 

@@ -1,0 +1,18 @@
+[package]
+name = "test-support"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# Dev-only: referenced exclusively from [dev-dependencies] of the crates
+# with DB-backed integration tests. Never linked into a binary.
+[dependencies]
+# Generates the random per-container Postgres password. Dev-only via
+# this crate; production code must not depend on it through here.
+rand.workspace = true
+testcontainers.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

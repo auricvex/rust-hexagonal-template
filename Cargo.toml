@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["bins/example", "crates/application", "crates/domain", "crates/infrastructure/incoming/http-axum", "crates/infrastructure/outgoing/seaorm-postgres", "crates/shared/migrations"]
+members = ["bins/example", "crates/application", "crates/domain", "crates/infrastructure/incoming/http-axum", "crates/infrastructure/outgoing/seaorm-postgres", "crates/shared/migrations", "crates/shared/test-support"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,11 +14,15 @@ domain = { path = "crates/domain" }
 http-axum = { path = "crates/infrastructure/incoming/http-axum" }
 migrations = { path = "crates/shared/migrations" }
 seaorm-postgres = { path = "crates/infrastructure/outgoing/seaorm-postgres" }
+test-support = { path = "crates/shared/test-support" }
 
 # External dependencies. Features are configured HERE only (§8) so feature
 # unification stays predictable; member crates inherit via `name.workspace = true`.
 async-trait = "0.1"
 axum = "0.8"
+# Dev-only (via crates/shared/test-support, itself only a dev-dependency):
+# generates the random per-container test Postgres password.
+rand = "0.10"
 sea-orm = { version = "2.0.0", features = ["macros", "runtime-tokio-rustls", "sqlx-postgres"] }
 sea-orm-migration = { version = "2.0.0", features = ["runtime-tokio-rustls", "sqlx-postgres"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -27,8 +31,17 @@ serde_json = "1.0"
 # axum middleware; `tokio` adds shutdown_async. Console-only until an
 # OTEL_EXPORTER_OTLP_ENDPOINT is set.
 spectro = { version = "0.4", features = ["tower", "tokio"] }
+# Dev-only (via crates/shared/test-support, itself only a dev-dependency):
+# starts the throwaway Postgres for DB-backed tests when
+# TEST_DATABASE_URL is unset, so CI runs them with no Postgres service.
+# GenericImage + explicit wait conditions instead of
+# testcontainers-modules, whose latest release pins an older
+# testcontainers core. default-features off: no TLS to the Docker
+# daemon (unix socket locally and in GitHub Actions), so no
+# ring/bollard-ssl in the tree.
+testcontainers = { version = "0.28", default-features = false }
 thiserror = "2.0"
-tokio = { version = "1.53", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tokio = { version = "1.53", features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }
 tower = { version = "0.5", features = ["util"] }
 tracing = "0.1"
 

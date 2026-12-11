@@ -35,6 +35,7 @@ body:
         - http-axum
         - seaorm-postgres
         - migrations
+        - test-support
         - bins/example
         - CI / tooling
     validations:

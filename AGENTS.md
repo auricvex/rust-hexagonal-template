@@ -41,6 +41,12 @@ Never change `license` or `publish` in any `Cargo.toml`.
    events only. No endpoint configured means console-only; export is
    configured with the standard `OTEL_*` variables, never hard-coded
    endpoints or tokens.
+10. **DB-backed tests run on a real throwaway Postgres.** They resolve it
+    through `crates/shared/test-support` (dev-dependency only, never
+    linked into a binary): `TEST_DATABASE_URL` when set, otherwise a
+    testcontainers `postgres:18-alpine`. Locally without Docker they may
+    skip with a notice; in CI they must hard-fail, never silently skip.
+    See §10.
 
 ---
 
@@ -194,7 +200,7 @@ Current layout (new code follows the same placement):
         │ depends on NOTHING                               │
         └──────────────────────────────────────────────────┘
 
- crates/shared/* (migrations): cross-cutting support, no business logic
+ crates/shared/* (migrations, test-support): cross-cutting support, no business logic
 ```
 
 The dependency rule: **all arrows point inward**. The inside never mentions
@@ -221,6 +227,9 @@ the outside.
    inject them into use cases as port implementations, hand use cases to
    incoming adapters, start the runtime. No business logic in binaries.
 7. `crates/shared/*` holds cross-cutting mechanics only — no business rules.
+   `test-support` is the dev-only member: it may appear in
+   `[dev-dependencies]` only, never in `[dependencies]`, so it can never
+   reach a binary.
 
 ### Ports vs. repositories: which folder gets a trait
 
@@ -267,6 +276,7 @@ Where new work goes:
 | New user-facing capability                  | use case in `application/use_cases` + DTO           |
 | Endpoint                                    | `infrastructure/incoming/http-axum`                 |
 | Schema change                               | new migration in `shared/migrations` (never edit an applied migration) |
+| DB-backed integration test                  | `tests/` of the adapter/migrations crate, Postgres via `shared/test-support` (§10) |
 | New external technology                     | new crate under the matching `infrastructure/` side |
 | Container images / dev stack for `bins/x`   | `docker/x/` — created only if needed (§9)           |
 
@@ -389,6 +399,41 @@ Standing rules:
 - Only dev-only placeholder credentials may appear in `dev.compose.yml`;
   real secrets never enter any file under `docker/` or anywhere else in the
   repo.
+
+---
+
+## 10. Database tests: real Postgres, throwaway, never silently skipped
+
+DB-backed integration tests (migrations today, outgoing adapters as they
+grow) run against a real Postgres, not a mock or an in-memory substitute —
+the SQL, constraints, and migration behaviour are the thing under test.
+
+- **Resolve the server through `crates/shared/test-support`**
+  (`test_support::test_database_url()`), added as a `[dev-dependency]`
+  only. Resolution: `TEST_DATABASE_URL` when set (a disposable Postgres
+  you already run; the account needs `CREATEDB` plus `CONNECT` on its
+  `postgres` maintenance database), otherwise one shared
+  `postgres:18-alpine` testcontainer per test-binary process. Production
+  code never reads `TEST_DATABASE_URL` and never depends on
+  `test-support`.
+- **Isolate per test.** Create a random-named database on that server
+  (the migrations test in `crates/shared/migrations/tests/` is the
+  reference), migrate it, and drop it afterwards. Never assume the
+  server's own databases are yours to mutate, and never share mutable
+  rows between tests.
+- **Skipping is local-only.** Without Docker and without
+  `TEST_DATABASE_URL`, DB tests skip with a notice on stderr (written
+  directly, so libtest capture cannot hide it) and `just ci` stays green
+  anywhere. In CI (`CI` set to anything but empty/`false`) a container
+  that cannot start is a hard failure — a DB suite that silently skips in CI is worse
+  than no suite, because it looks green. CI therefore needs no Postgres
+  service; the runner's Docker is enough.
+- **Containers are labelled and credentialed per run.** Each container
+  gets a fresh random superuser password (the guard is never dropped, so
+  containers can outlive the test binary, with the port published beyond
+  loopback) and the label `rust-hexagonal-template.test-db=true` for
+  pruning. Never hard-code a test-container password, and never print a
+  test database URL.
 
 ---
 
