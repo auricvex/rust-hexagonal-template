@@ -43,12 +43,18 @@ for cargo-mutants. `just setup all` installs all of them.
   (cargo-deny against `deny.toml`); GPL/AGPL/LGPL-only licenses are not
   allowed. Commit `Cargo.lock` together with manifest changes.
 - **Tests** — new behavior needs tests covering success and error paths.
+- **Changelog** — every user-facing change adds an entry under
+  `Unreleased` in `CHANGELOG.md` (Keep a Changelog categories:
+  Added, Changed, Deprecated, Removed, Fixed, Security), written for
+  users, not as a commit log. Purely internal changes (CI, refactors
+  with no behavior change) don't need an entry.
 
 ## Pull requests
 
 - `just ci` must pass end-to-end (fmt-check, clippy, test, doc).
 - `just licenses` must pass if you touched dependencies.
 - Fill in the PR template checklist; note breaking changes.
+- `CHANGELOG.md` `Unreleased` updated for user-facing changes.
 - Keep diffs small and reviewable; one concern per PR where possible.
 
 ## Reporting security issues

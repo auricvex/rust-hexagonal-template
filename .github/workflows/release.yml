@@ -80,11 +80,27 @@ jobs:
           # Reuse the layer cache CI maintains (same scope).
           cache-from: type=gha,scope=example
           cache-to: type=gha,mode=max,scope=example
+      - name: Extract changelog section
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
+        run: |
+          VERSION="${{ steps.release-version.outputs.version }}"
+          awk -v ver="$VERSION" '
+            BEGIN { gsub(/\./, "\\.", ver) }
+            $0 ~ "^## \\[" ver "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            echo "Release notes: CHANGELOG.md section for $VERSION"
+          else
+            echo "::warning::No CHANGELOG.md section for $VERSION; using generated notes only"
+          fi
       - name: Create GitHub Release
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.release-version.outputs.tag }}
           name: ${{ steps.release-version.outputs.tag }}
+          body_path: release-notes.md
           generate_release_notes: true
           files: target/release/example

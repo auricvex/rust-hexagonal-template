@@ -396,6 +396,11 @@ Before you report a task complete, all of the following are true:
 - [ ] Any new dependency went through §8 (centralized, justified,
       license-checked, audited, lockfile updated).
 - [ ] All public items documented; module docs reflect reality; no stale docs.
+- [ ] User-facing changes have a `CHANGELOG.md` entry under `Unreleased`
+      (Keep a Changelog categories), added in the same commit. At release
+      time, rename `Unreleased` to the released version and start a fresh
+      empty `Unreleased` above it; the Release workflow publishes that
+      section as the GitHub Release notes.
 - [ ] New behavior has tests covering success *and* error paths; failure
       handling follows §4.
 - [ ] Nothing left half-done: no `todo!()`, no `TODO:` comments, no dead

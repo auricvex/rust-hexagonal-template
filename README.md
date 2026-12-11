@@ -35,7 +35,9 @@ scripts/rename.sh my-service
 ```
 
 This renames the template to your project name everywhere it appears.
-Then run `just ci` to verify and commit the rename.
+Then run `just ci` to verify and commit the rename. Also clear the
+seeded entries under `Unreleased` in `CHANGELOG.md` — they describe
+the template, not your project.
 
 ```bash
 git clone https://github.com/auricvex/rust-hexagonal-template.git
@@ -74,6 +76,14 @@ cargo-audit), and Release (manual dispatch, or automatically on `v*`
 tags — it creates the GitHub Release with the binary and pushes the
 Docker image to GHCR). Dependabot updates cargo and GitHub Actions
 dependencies weekly.
+
+## Changelog
+
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md)
+(Keep a Changelog format). Every user-facing change adds an entry
+under `Unreleased` in the same PR; at release time that section is
+renamed to the version being released, and the Release workflow
+copies it into the GitHub Release notes.
 
 ## Contributing
 

@@ -22,4 +22,5 @@ Closes #
 - [ ] Architecture boundaries hold (domain depends on nothing, adapters implement ports)
 - [ ] No `unwrap()` / `expect()` / `panic!` / `println!` in production code
 - [ ] Documentation updated (if applicable)
+- [ ] `CHANGELOG.md` entry added under `Unreleased` (user-facing changes)
 - [ ] Breaking changes noted (if applicable)
